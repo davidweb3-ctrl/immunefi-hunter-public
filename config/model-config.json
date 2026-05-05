@@ -1,0 +1,98 @@
+{
+  "_doc": "每个步骤的 AI 模型选择。primary=主用，fallback=备用。",
+  "_updated": "2026-03-11",
+  "_models_available": [
+    "claude-4.6-opus",
+    "claude-4.6-sonnet",
+    "claude-4.5-haiku",
+    "gpt-5.2",
+    "gemini-3-pro",
+    "gemini-3-flash"
+  ],
+
+  "steps": {
+    "P1.1": {
+      "name": "项目选型",
+      "primary": "gemini-3-flash",
+      "fallback": "claude-4.5-haiku",
+      "reason": "简单评分排序，不需要深度推理，用最快最便宜的模型"
+    },
+    "P1.2": {
+      "name": "立项采集",
+      "primary": "claude-4.6-sonnet",
+      "fallback": "gemini-3-pro",
+      "reason": "需要工具调用（web_fetch）和信息整理，Sonnet 工具调用稳定；Gemini 3 Pro 的 2M 上下文可处理大页面"
+    },
+    "P1.3": {
+      "name": "Claims 提取",
+      "primary": "claude-4.6-sonnet",
+      "fallback": "gemini-3-pro",
+      "reason": "从文档提取设计声明，需要理解能力但非极端推理；Sonnet 性价比最优"
+    },
+    "P1.4": {
+      "name": "路径建模",
+      "primary": "claude-4.6-sonnet",
+      "fallback": "gemini-3-pro",
+      "reason": "构建行为路径图，需要结构化输出能力；Sonnet 指令遵循好"
+    },
+    "P1.5": {
+      "name": "Guarantees 建模",
+      "primary": "claude-4.6-opus",
+      "fallback": "claude-4.6-sonnet",
+      "reason": "将设计声明转为可测试的硬保证，需要深度理解协议经济模型和安全约束；Opus 推理能力最强"
+    },
+    "P1.6": {
+      "name": "Gate Review",
+      "primary": "claude-4.6-sonnet",
+      "fallback": "claude-4.5-haiku",
+      "reason": "文件存在性和格式检查，不需要深度推理"
+    },
+    "P2.1": {
+      "name": "攻击点识别",
+      "primary": "claude-4.6-opus",
+      "fallback": "gpt-5.2",
+      "reason": "核心步骤：从保证模型推导攻击面，需要安全领域深度推理和创造性思维；Opus 在 ARC-AGI（抽象推理）领先"
+    },
+    "P2.2": {
+      "name": "假设生成",
+      "primary": "claude-4.6-opus",
+      "fallback": "gpt-5.2",
+      "reason": "核心步骤：构造可验证的攻击假设，需要精确性+创造性；Opus agentic 能力最强"
+    },
+    "P2.3": {
+      "name": "Fork 验证",
+      "primary": "claude-4.6-opus",
+      "fallback": "claude-4.6-sonnet",
+      "reason": "核心步骤：生成 Solidity PoC + 执行 forge test + 迭代修复；需要代码生成+终端操作+调试能力；Opus Terminal-Bench 领先（65.4%）"
+    },
+    "P2.4": {
+      "name": "影响证明",
+      "primary": "claude-4.6-opus",
+      "fallback": "gpt-5.2",
+      "reason": "量化经济影响，需要数学推理和链上数据分析；Opus 综合推理强，GPT-5.2 数学推理强"
+    },
+    "P2.5": {
+      "name": "提交草稿",
+      "primary": "claude-4.6-sonnet",
+      "fallback": "gpt-5.2",
+      "reason": "写英文报告，需要清晰表达和格式遵循；Sonnet 写作质量好且便宜"
+    }
+  },
+
+  "profiles": {
+    "max_quality": {
+      "description": "全程用最强模型，追求最高命中率",
+      "model": "claude-4.6-opus"
+    },
+    "balanced": {
+      "description": "P1 用 Sonnet 省成本，P2 核心步骤用 Opus",
+      "P1": "claude-4.6-sonnet",
+      "P2_core": "claude-4.6-opus",
+      "P2_other": "claude-4.6-sonnet"
+    },
+    "budget": {
+      "description": "全程用 Sonnet，成本最低",
+      "model": "claude-4.6-sonnet"
+    }
+  }
+}
